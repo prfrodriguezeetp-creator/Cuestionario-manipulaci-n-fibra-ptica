@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Cuestionario: Fibra Óptica</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1120 0%, #111827 100%);
+            font-family: 'Segoe UI', 'Roboto', system-ui, -apple-system, sans-serif;
+            padding: 1rem;
+            color: #eef2ff;
+            min-height: 100vh;
+        }
+
+        .quiz-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(20, 28, 45, 0.85);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(59, 130, 246, 0.3);
+            padding: 1.5rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #2a3b66;
+            padding-bottom: 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #b0d4ff, #4f9eff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            color: #99a7c9;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+
+        .instructions {
+            background: #0f172ed9;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #3b82f6;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .score-bar {
+            background: #030717;
+            border-radius: 2rem;
+            padding: 0.6rem 1rem;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+            border: 1px solid #2e4a7a;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-card {
+            background: #11182dd9;
+            border-radius: 1.2rem;
+            margin-bottom: 1.5rem;
+            padding: 1rem 1.2rem;
+            transition: all 0.2s ease;
+            border: 1px solid #2a3860;
+        }
+
+        .question-text {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.8rem;
+            color: #eef3ff;
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .q-num {
+            background: #2a3e6b;
+            border-radius: 30px;
+            padding: 0.2rem 0.7rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            cursor: pointer;
+            padding: 0.5rem 0.7rem;
+            border-radius: 1rem;
+            transition: background 0.15s;
+            background: #0b1125;
+            border: 1px solid #2a345b;
+        }
+
+        .option:hover {
+            background: #1a2442;
+            border-color: #5a7dcf;
+        }
+
+        input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.1rem;
+            height: 1.1rem;
+            border: 2px solid #6c80b0;
+            border-radius: 50%;
+            margin-top: 0.1rem;
+            cursor: pointer;
+            background: #0f1428;
+            transition: 0.1s;
+            flex-shrink: 0;
+        }
+
+        input[type="radio"]:checked {
+            background-color: #2c7be5;
+            border-color: #2c7be5;
+            box-shadow: inset 0 0 0 3px #0f1428;
+        }
+
+        .option label {
+            flex: 1;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            cursor: pointer;
+            color: #dfe7ff;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .feedback {
+            margin-top: 0.8rem;
+            padding: 0.6rem 0.8rem;
+            border-radius: 0.8rem;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            background: #0a1122aa;
+            border-left: 4px solid;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .feedback.correct {
+            border-left-color: #22c55e;
+            background: #0a2a1e40;
+        }
+
+        .feedback.incorrect {
+            border-left-color: #ef4444;
+            background: #2a1a1e40;
+        }
+
+        .feedback-icon {
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .feedback span:last-child {
+            flex: 1;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            border: none;
+            background: #2f3b60;
+            color: white;
+            font-weight: 600;
+            padding: 0.7rem 1.5rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: #3e4c78;
+            transform: scale(1.02);
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 1.5rem;
+            color: #6e7b9e;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 0.5rem;
+            }
+            .quiz-container {
+                padding: 1rem;
+                border-radius: 1.5rem;
+            }
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            .question-card {
+                padding: 0.8rem 1rem;
+            }
+            .option {
+                padding: 0.4rem 0.6rem;
+            }
+            .option label {
+                font-size: 0.85rem;
+            }
+            .feedback {
+                font-size: 0.8rem;
+                padding: 0.5rem 0.7rem;
+            }
+            .score-bar {
+                font-size: 0.9rem;
+                padding: 0.5rem;
+            }
+            .btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .option label {
+                font-size: 0.8rem;
+            }
+            .question-text {
+                font-size: 0.9rem;
+            }
+            .instructions {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <div class="header">
+        <h1>🔍 Fibra Óptica</h1>
+        <div class="sub">Cuestionario interactivo · Reparaciones caseras, tecnologías y buenas prácticas</div>
+    </div>
+    <div class="instructions">
+        📘 <strong>Instrucciones:</strong> Selecciona la opción correcta para cada pregunta. Al elegir una respuesta, recibirás retroalimentación inmediata (✅ correcta / ❌ incorrecta) y verás la respuesta fundamentada. El contador de aciertos se actualiza automáticamente. Puedes reiniciar el cuestionario cuando lo desees.
+    </div>
+
+    <div class="score-bar" id="scoreDisplay">🎯 Aciertos: 0 / 20</div>
+
+    <div id="quizContainer"></div>
+
+    <div class="button-group">
+        <button id="resetBtn" class="btn">⟳ Reiniciar cuestionario</button>
+    </div>
+
+    <footer>📌 Basado en guías prácticas de fibra óptica · Reparaciones de emergencia, estándares GPON/XGS-PON y seguridad.</footer>
+</div>
+
+<script>
+    // Definición de preguntas (20) con opciones, respuesta correcta y explicación
+    const questions = [
+        {
+            text: "¿Qué herramientas domésticas se recomiendan para realizar una reparación de emergencia de un cable de fibra óptica?",
+            options: [
+                { value: "a", text: "Fusionadora láser y cortadora de precisión." },
+                { value: "b", text: "Tijeras y un cortafríos o pinzas." },
+                { value: "c", text: "Soldador de estaño y cinta aislante." }
+            ],
+            correct: "b",
+            explanation: "Las fuentes indican que para una reparación casera sin herramientas sofisticadas se pueden usar unas tijeras y un cortafríos para cortar el cable."
+        },
+        {
+            text: "¿Cuál es el propósito principal del método de reparación casero descrito en las fuentes?",
+            options: [
+                { value: "a", text: "Realizar una reparación definitiva y profesional." },
+                { value: "b", text: "Mitigar el daño para tener internet mientras llega un técnico." },
+                { value: "c", text: "Aumentar la velocidad de descarga del router." }
+            ],
+            correct: "b",
+            explanation: "Se enfatiza que es una solución para 'mitigar ese daño sin necesidad de llamar a un técnico o mientras el técnico llega'."
+        },
+        {
+            text: "En un conector mecánico tipo 'Mefo', ¿cuáles son las medidas de pelado indicadas en su papeleta?",
+            options: [
+                { value: "a", text: "5 mm y 2 mm." },
+                { value: "b", text: "18 mm y 10 mm." },
+                { value: "c", text: "50 mm y 25 mm." }
+            ],
+            correct: "b",
+            explanation: "La fuente menciona específicamente que la papeleta de este conector trae las medidas de 18 mm (para el acrilato azul) y 10 mm (para la fibra desnuda)."
+        },
+        {
+            text: "¿Qué técnica se sugiere para quitar el recubrimiento (acrilato) azul de la fibra si no se tiene la herramienta peladora profesional?",
+            options: [
+                { value: "a", text: "Usar un encendedor para quemarlo." },
+                { value: "b", text: "Utilizar las uñas de los dedos con cuidado." },
+                { value: "c", text: "Raspar con un cuchillo de cocina." }
+            ],
+            correct: "b",
+            explanation: "El video muestra cómo retirar el acrilato azul usando las propias uñas cuando no se dispone de la herramienta peladora especial."
+        },
+        {
+            text: "¿Cómo debe quedar la fibra después de retirar el acrilato azul?",
+            options: [
+                { value: "a", text: "De color blanco opaco." },
+                { value: "b", text: "Completamente transparente y limpia." },
+                { value: "c", text: "Con una ligera capa pegajosa." }
+            ],
+            correct: "b",
+            explanation: "Una vez que se limpia bien el acrilato con la uña, la fibra debe quedar transparente. Cualquier residuo impide una conexión correcta."
+        },
+        {
+            text: "¿Qué función cumple la pequeña 'flechita' o seguro en el conector mecánico?",
+            options: [
+                { value: "a", text: "Indicar la dirección de la luz." },
+                { value: "b", text: "Asegurar la fibra hacia arriba o desasegurarla hacia abajo." },
+                { value: "c", text: "Encender un LED de estado." }
+            ],
+            correct: "b",
+            explanation: "Se explica que el seguro se baja para poder ingresar la fibra y se sube para dejarla firme y asegurada dentro del conector."
+        },
+        {
+            text: "¿Cuál es el medio que utiliza la fibra óptica para transmitir datos?",
+            options: [
+                { value: "a", text: "Pulsos de electricidad." },
+                { value: "b", text: "Ondas de radio de alta frecuencia." },
+                { value: "c", text: "Pulsos de luz." }
+            ],
+            correct: "c",
+            explanation: "A diferencia de las tecnologías tradicionales, la fibra óptica transmite información mediante pulsos de luz."
+        },
+        {
+            text: "Según las fuentes, ¿qué velocidad máxima de transmisión puede alcanzar la tecnología de fibra óptica actual en hogares?",
+            options: [
+                { value: "a", text: "Hasta 100 Mbps." },
+                { value: "b", text: "Hasta 10 Gbps." },
+                { value: "c", text: "Hasta 1 Gbps." }
+            ],
+            correct: "b",
+            explanation: "Las fuentes señalan que se pueden alcanzar velocidades de hasta 10 Gigabit por segundo (Gbps) con estándares como XGS-PON."
+        },
+        {
+            text: "¿Qué ventaja ofrece el estándar XGS-PON sobre otros más comunes?",
+            options: [
+                { value: "a", text: "Es más barato de instalar." },
+                { value: "b", text: "Ofrece velocidades simétricas de hasta 10 Gbps." },
+                { value: "c", text: "Funciona mejor en zonas rurales sin electricidad." }
+            ],
+            correct: "b",
+            explanation: "XGS-PON destaca por ofrecer velocidades simétricas, permitiendo subidas tan rápidas como las descargas (hasta 10 Gbps)."
+        },
+        {
+            text: "¿Qué significa el término QoS (Calidad de Servicio) en un router de fibra?",
+            options: [
+                { value: "a", text: "Que el internet es de mejor calidad general." },
+                { value: "b", text: "La priorización de tráfico para aplicaciones críticas como videollamadas." },
+                { value: "c", text: "Un sistema para cobrar más por el servicio." }
+            ],
+            correct: "b",
+            explanation: "El QoS permite configurar reglas para dar prioridad a servicios que no admiten retardos, como juegos en línea o videoconferencias."
+        },
+        {
+            text: "¿Cuál es el protocolo de seguridad inalámbrica más moderno mencionado para routers de fibra?",
+            options: [
+                { value: "a", text: "WEP." },
+                { value: "b", text: "WPA2." },
+                { value: "c", text: "WPA3." }
+            ],
+            correct: "c",
+            explanation: "Se menciona que los sistemas de seguridad actuales integran protocolos más nuevos como WPA3."
+        },
+        {
+            text: "¿Cómo se puede verificar manualmente si la fibra reparada deja pasar la señal antes de conectarla al módem?",
+            options: [
+                { value: "a", text: "Conectando un teléfono al cable." },
+                { value: "b", text: "Usando una luz VFL (luz roja) en un extremo para ver si llega al otro." },
+                { value: "c", text: "Tocando la punta para sentir la temperatura." }
+            ],
+            correct: "b",
+            explanation: "El video demuestra que si la luz de una herramienta VFL llega al otro extremo de la fibra, el conector quedó bien hecho."
+        },
+        {
+            text: "¿Qué característica define a la latencia en las conexiones de fibra óptica comparada con el DSL?",
+            options: [
+                { value: "a", text: "Es mucho más alta." },
+                { value: "b", text: "Es bajísima, lo que mejora el tiempo de respuesta." },
+                { value: "c", text: "Es inexistente." }
+            ],
+            correct: "b",
+            explanation: "La fibra ofrece una latencia muy baja, fundamental para aplicaciones en tiempo real."
+        },
+        {
+            text: "¿Qué país o región se menciona como lugar donde el estándar EPON es muy popular?",
+            options: [
+                { value: "a", text: "Europa." },
+                { value: "b", text: "Estados Unidos." },
+                { value: "c", text: "Asia." }
+            ],
+            correct: "c",
+            explanation: "Las fuentes indican que EPON, basado en Ethernet, es frecuente en Asia."
+        },
+        {
+            text: "¿Qué componente actúa como la 'columna vertebral' de nuestro mundo digital según las conclusiones de las fuentes?",
+            options: [
+                { value: "a", text: "Los satélites." },
+                { value: "b", text: "Los cables de cobre." },
+                { value: "c", text: "La infraestructura de fibra óptica." }
+            ],
+            correct: "c",
+            explanation: "Se afirma explícitamente que la fibra óptica es la columna vertebral de la red del futuro y del mundo digital."
+        },
+        {
+            text: "¿Para qué sirven los protocolos VRRP en la gestión de redes de fibra?",
+            options: [
+                { value: "a", text: "Para aumentar la velocidad de Wi-Fi." },
+                { value: "b", text: "Para facilitar la conmutación automática y minimizar interrupciones (redundancia)." },
+                { value: "c", text: "Para bloquear anuncios en internet." }
+            ],
+            correct: "b",
+            explanation: "VRRP es un protocolo de redundancia que asegura la continuidad del servicio ante fallos técnicos."
+        },
+        {
+            text: "Al instalar físicamente un router, ¿qué se debe priorizar para una experiencia óptima?",
+            options: [
+                { value: "a", text: "Esconderlo dentro de un cajón." },
+                { value: "b", text: "Ubicarlo en una ubicación óptima para máxima señal." },
+                { value: "c", text: "Colocarlo lo más cerca posible del suelo." }
+            ],
+            correct: "b",
+            explanation: "La guía de instalación recomienda el montaje en una ubicación óptima para garantizar la mejor cobertura."
+        },
+        {
+            text: "¿Qué velocidad de descarga máxima ofrece el estándar GPON según los materiales?",
+            options: [
+                { value: "a", text: "1.25 Gbps." },
+                { value: "b", text: "2.5 Gbps." },
+                { value: "c", text: "10 Gbps." }
+            ],
+            correct: "b",
+            explanation: "El estándar GPON ofrece hasta 2.5 Gbps de descarga (la subida es 1.25 Gbps)."
+        },
+        {
+            text: "¿Cuál de estos servicios empresariales se beneficia de la baja latencia y alta velocidad de la fibra?",
+            options: [
+                { value: "a", text: "Aplicaciones SaaS y PaaS en la nube." },
+                { value: "b", text: "Envío de faxes tradicionales." },
+                { value: "c", text: "Radio AM/FM." }
+            ],
+            correct: "a",
+            explanation: "La fibra está optimizada para la sincronización con servicios de almacenamiento y aplicaciones en la nube."
+        },
+        {
+            text: "¿Qué se recomienda hacer si al intentar pelar la fibra con las uñas esta se parte?",
+            options: [
+                { value: "a", text: "Pegarla con cinta." },
+                { value: "b", text: "Volver a empezar el procedimiento desde el corte del cable." },
+                { value: "c", text: "Usar el trozo partido de todas formas." }
+            ],
+            correct: "b",
+            explanation: "El video advierte que si se parte la fibra por falta de cuidado, toca 'volver a hacer el mismo procedimiento'."
+        }
+    ];
+
+    let userSelections = new Array(20).fill(null);
+    let correctCount = 0;
+
+    function updateScore() {
+        document.getElementById('scoreDisplay').innerHTML = `🎯 Aciertos: ${correctCount} / 20`;
+    }
+
+    function recalcScore() {
+        let count = 0;
+        for (let i = 0; i < questions.length; i++) {
+            if (userSelections[i] === questions[i].correct) count++;
+        }
+        correctCount = count;
+        updateScore();
+    }
+
+    function showFeedback(index, selectedValue, feedbackDiv) {
+        const q = questions[index];
+        const isCorrect = (selectedValue === q.correct);
+        feedbackDiv.innerHTML = '';
+        feedbackDiv.classList.remove('correct', 'incorrect');
+
+        const iconSpan = document.createElement('span');
+        iconSpan.className = 'feedback-icon';
+        const messageSpan = document.createElement('span');
+        messageSpan.style.flex = '1';
+
+        if (isCorrect) {
+            feedbackDiv.classList.add('correct');
+            iconSpan.textContent = '✅';
+            messageSpan.innerHTML = `<strong>¡Correcto!</strong> ${q.explanation}`;
+        } else {
+            feedbackDiv.classList.add('incorrect');
+            iconSpan.textContent = '❌';
+            const correctOption = q.options.find(opt => opt.value === q.correct);
+            const correctText = correctOption ? correctOption.text : q.correct;
+            messageSpan.innerHTML = `<strong>Incorrecto.</strong> La respuesta correcta es: "${correctText}".<br>${q.explanation}`;
+        }
+        feedbackDiv.appendChild(iconSpan);
+        feedbackDiv.appendChild(messageSpan);
+    }
+
+    function createQuestionCard(index, q) {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `qcard-${index}`;
+
+        const qNumSpan = document.createElement('span');
+        qNumSpan.className = 'q-num';
+        qNumSpan.textContent = `Pregunta ${index+1}`;
+        const questionTextDiv = document.createElement('div');
+        questionTextDiv.className = 'question-text';
+        questionTextDiv.appendChild(qNumSpan);
+        questionTextDiv.appendChild(document.createTextNode(` ${q.text}`));
+        card.appendChild(questionTextDiv);
+
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'options';
+
+        q.options.forEach(opt => {
+            const optionDiv = document.createElement('div');
+            optionDiv.className = 'option';
+
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = `q${index}`;
+            radio.value = opt.value;
+            radio.id = `q${index}_${opt.value}`;
+
+            const label = document.createElement('label');
+            label.htmlFor = radio.id;
+            label.textContent = opt.text;
+
+            optionDiv.appendChild(radio);
+            optionDiv.appendChild(label);
+            optionsDiv.appendChild(optionDiv);
+
+            radio.addEventListener('change', (e) => {
+                userSelections[index] = e.target.value;
+                recalcScore();
+                const feedbackDiv = document.getElementById(`feedback-${index}`);
+                showFeedback(index, e.target.value, feedbackDiv);
+            });
+
+            if (userSelections[index] === opt.value) {
+                radio.checked = true;
+            }
+        });
+
+        card.appendChild(optionsDiv);
+
+        const feedbackDiv = document.createElement('div');
+        feedbackDiv.className = 'feedback';
+        feedbackDiv.id = `feedback-${index}`;
+        card.appendChild(feedbackDiv);
+
+        if (userSelections[index] !== null) {
+            showFeedback(index, userSelections[index], feedbackDiv);
+        }
+
+        return card;
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById('quizContainer');
+        container.innerHTML = '';
+        questions.forEach((q, idx) => {
+            container.appendChild(createQuestionCard(idx, q));
+        });
+    }
+
+    function resetQuiz() {
+        userSelections = new Array(20).fill(null);
+        correctCount = 0;
+        updateScore();
+        renderQuiz();
+    }
+
+    renderQuiz();
+    updateScore();
+
+    document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+</script>
+</body>
+</html>
